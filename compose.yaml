@@ -1,0 +1,44 @@
+services:
+  coordinator:
+    image: project2-sss-coordinator:local
+    build:
+      context: .
+      dockerfile: distributed/coordinator/Dockerfile
+    environment:
+      FL_BIND_ADDRESS: "0.0.0.0"
+
+  participant-a:
+    image: project2-sss-participant-java:local
+    build:
+      context: .
+      dockerfile: distributed/participants/java/Dockerfile
+    depends_on:
+      - coordinator
+    command: ["--address", "coordinator:50051", "--id", "A", "--samples", "8", "12"]
+
+  participant-b:
+    image: project2-sss-participant:local
+    build:
+      context: .
+      dockerfile: distributed/participants/Dockerfile
+    depends_on:
+      - coordinator
+    command: ["--address", "coordinator:50051", "--id", "B", "--samples", "28", "32"]
+  participant-c:
+    image: project2-sss-participant:local
+    build:
+      context: .
+      dockerfile: distributed/participants/Dockerfile
+    depends_on:
+      - coordinator
+    command: ["--address", "coordinator:50051", "--id", "C", "--samples", "50", "32"] 
+
+  cli:
+    image: project2-sss-cli:local
+    build:
+      context: .
+      dockerfile: distributed/client/Dockerfile
+    depends_on:
+      - coordinator
+    profiles: ["tools"]
+    entrypoint: ["python", "cli.py", "--address", "coordinator:50051"]

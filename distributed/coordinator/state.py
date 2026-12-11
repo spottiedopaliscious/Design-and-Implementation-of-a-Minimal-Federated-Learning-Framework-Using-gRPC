@@ -1,5 +1,6 @@
-"""In-memory coordinator state. Callers perform each state transition without awaiting."""
-
+# state.py handles training rules. 
+# It decides whether a result counts, when a round is complete,
+#  and what value the next round starts with.
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from math import copysign, isfinite
@@ -30,7 +31,6 @@ def numeric_order(value: float) -> tuple[float, float]:
 
 
 def decimal_mean(values: list[float]) -> float:
-    # Match the former coordinator's decimal averaging and avoid overflow when summing large values.
     with localcontext(prec=34):
         return float(mean(Decimal(str(value)) for value in values))
 
