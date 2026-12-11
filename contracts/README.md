@@ -1,4 +1,4 @@
-Federated learning protocol
+# Federated learning protocol
 
 The [Protocol Buffers contract](../../contracts/federated_learning.proto) supports the [Python coordinator, Java and Python workers, and Python CLI](../architecture/distributed.md). The protocol supports configurable rounds and Mean, Median, Min, and Max aggregation.
 

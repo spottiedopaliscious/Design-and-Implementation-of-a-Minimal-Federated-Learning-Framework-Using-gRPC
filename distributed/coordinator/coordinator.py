@@ -1,4 +1,9 @@
-"""gRPC server for the distributed federated learning demo."""
+# Runs the gRPC server for managing participants and training jobs.
+# It streams training tasks to participants and passes their results
+# to CoordinatorState, which decides when the next round can start.
+
+# coordinator.py handles communication. 
+# It receives gRPC requests, keeps participant streams open, and sends training tasks.
 
 import argparse
 import asyncio
@@ -24,7 +29,6 @@ def unary(handler):
 
 class CoordinatorService(CoordinatorServiceServicer):
     def __init__(self):
-        # AsyncIO runs these state changes on one event loop. Only the stream waits for work.
         self.state = CoordinatorState()
         self.streams: dict[str, asyncio.Queue[messages.TrainingTask | None]] = {}
 

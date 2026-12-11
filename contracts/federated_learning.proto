@@ -1,19 +1,25 @@
 syntax = "proto3";
-
-package federated_learning.v1;
-
-option java_package = "org.example.federatedlearning.v1";
+package federated_learning.v1; 
+option java_package = "org.example.federatedlearning.v1"; // Generated Java classes
 option java_multiple_files = true;
 
 // The coordinator serves this contract for the management client and workers.
+// The architecture exposes one gRPC API with seven RPC methods all on the coordinator
+// The rpc happens at runtime when a client invokes one of these operations on the coordinator
+// We define 7 services with the structure of their request and response messages 
+
 service CoordinatorService {
+
+  // Management CLI Registers and lists workers, manages jobs by create start, and inspects progress or results as in get training 
+
   rpc RegisterParticipant(RegisterParticipantRequest) returns (ParticipantInfo);
   rpc ListParticipants(ListParticipantsRequest) returns (ListParticipantsResponse);
   rpc CreateJob(CreateJobRequest) returns (JobStatus);
   rpc StartTraining(StartTrainingRequest) returns (JobStatus);
   rpc GetTrainingStatus(GetTrainingStatusRequest) returns (JobStatus);
 
-  // The participant opens the call. The coordinator streams assigned tasks.
+  // The participant opens the call coordinator streams assigned task
+
   rpc ConnectParticipant(ConnectParticipantRequest) returns (stream TrainingTask);
   rpc SubmitTrainingResult(TrainingResult) returns (SubmitTrainingResultResponse);
 }
@@ -39,13 +45,14 @@ enum SubmissionOutcome {
   SUBMISSION_OUTCOME_ALREADY_ACCEPTED = 2;
 }
 
+// We define the messages that travel between processes
+
 message RegisterParticipantRequest {
   string participant_id = 1;
 }
 
 message ParticipantInfo {
   string participant_id = 1;
-  // True while the coordinator has a current task stream for this participant.
   bool connected = 2;
 }
 
@@ -72,11 +79,8 @@ message ConnectParticipantRequest {
 }
 
 message TrainingConfig {
-  // At least one round.
   int32 num_rounds = 1;
-  // Finite and explicitly set. Zero is a valid starting value.
   optional double initial_parameter = 2;
-  // Greater than zero and at most one.
   double step_size = 3;
   AggregationStrategy aggregation_strategy = 4;
 }
@@ -84,9 +88,7 @@ message TrainingConfig {
 message TrainingTask {
   string job_id = 1;
   string participant_id = 2;
-  // Rounds are numbered from one.
   int32 round_number = 3;
-  // The initial parameter in the first round, then the previous round's aggregate.
   optional double starting_parameter = 4;
   double step_size = 5;
 }
@@ -95,7 +97,6 @@ message TrainingResult {
   string job_id = 1;
   string participant_id = 2;
   int32 round_number = 3;
-  // Finite and explicitly set. Zero is a valid result.
   optional double local_parameter = 4;
 }
 
@@ -108,10 +109,7 @@ message JobStatus {
   JobState state = 2;
   TrainingConfig config = 3;
   repeated string selected_participant_ids = 4;
-  // Zero before start, the active round while running, or the final round after completion.
   int32 current_round = 5;
-  // Accepted contributions for current_round.
   int32 received_contributions = 6;
-  // Latest completed round's aggregate. Absent until the first aggregation.
   optional double global_parameter = 7;
 }

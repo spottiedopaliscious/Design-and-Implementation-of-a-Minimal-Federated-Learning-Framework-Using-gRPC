@@ -24,6 +24,14 @@ services:
     depends_on:
       - coordinator
     command: ["--address", "coordinator:50051", "--id", "B", "--samples", "28", "32"]
+  participant-c:
+    image: project2-sss-participant:local
+    build:
+      context: .
+      dockerfile: distributed/participants/Dockerfile
+    depends_on:
+      - coordinator
+    command: ["--address", "coordinator:50051", "--id", "C", "--samples", "50", "32"] 
 
   cli:
     image: project2-sss-cli:local
@@ -34,10 +42,3 @@ services:
       - coordinator
     profiles: ["tools"]
     entrypoint: ["python", "cli.py", "--address", "coordinator:50051"]
-
-  monolith:
-    image: project2-sss-monolith:local
-    build:
-      context: .
-      dockerfile: monolith/Dockerfile
-    profiles: ["tools"]

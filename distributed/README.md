@@ -1,4 +1,4 @@
-# Stage 4 — Distributed architecture
+# Distributed architecture
 
 The distributed implementation uses a Python coordinator, a Java participant A, a Python participant B, and a Python management CLI. The [assignment](../rpc_lectures/project_assignement.pdf) requires independent processes, gRPC communication, and at least two languages. The [monolith](monolith.md) provides the behavioral and numerical baseline. [Build and run instructions](../../README.md#run-the-distributed-version-wsl--docker-compose)
 
@@ -153,15 +153,5 @@ An RPC deadline affects the caller's wait. The coordinator may already have acce
 | Failure modes | Sequential local execution and validation. | Stream closure, delayed replies, duplicated submissions, concurrent arrival, and coordinator unavailability. |
 | Deployment | One process and one run command. | Independently start the Python coordinator, Java worker A, Python worker B, and the Python CLI. [Compose](../../compose.yaml) runs each role in a separate container. |
 
-The demo maintains two open streams and sends two tasks and two submissions for one successful round. In general, $p$ connected participants require up to $p$ active streams. Work dispatch and aggregation depend on the coordinator. These are design estimates.
+The demo maintains two open streams and sends two tasks and two submissions for one successful round. In general, $p$ connected participants require up to $p$ active streams. Work dispatch and aggregation depend on the coordinator.
 
-## Validation to carry into integration
-
-- Show the four independent processes and correlate task and submission logs by job and participant IDs.
-- Start both workers and register them from the CLI. Check stream availability, then create and start a job in separate commands.
-- Observe two coordinator-pushed tasks, both submitted contributions, and the global result. Record the expected monolith values of 20 at step size 1 and 10 at step size 0.5.
-- Exercise reversed submission order and partial progress while a participant is pending.
-- Reconnect a selected participant with unfinished work. Retry an accepted result and send a conflicting duplicate. Verify the count and aggregate remain stable.
-- Inspect training exchanges for identifiers, configuration, and model contributions while raw samples stay inside their participant process.
-
-The [decision record](../decisions/002-distributed-task-delivery.md) captures the stream design and approved expansion.
